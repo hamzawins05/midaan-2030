@@ -1,0 +1,594 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIDAAN 2030 — Admin Intelligence Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            deepgreen: '#102D20',
+            atlas: '#14271F',
+            moroccanred: '#C1273A',
+            desertgold: '#D7B56D',
+            warmivory: '#F8F4EA',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-deepgreen text-warmivory min-h-screen font-sans">
+  <!-- 1. Header and Model Status -->
+  <header class="border-b border-desertgold/30 bg-atlas/95 sticky top-0 z-10">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-wide text-desertgold">MIDAAN 2030</h1>
+        <p class="text-xs uppercase tracking-widest text-warmivory/70">Admin Intelligence &amp; Human Review Platform</p>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <span class="px-3 py-1 rounded-full bg-moroccanred/20 border border-moroccanred/50 text-warmivory">
+          Demo / Synthetic Data Only
+        </span>
+        <span id="api-status-badge" class="px-3 py-1 rounded-full bg-desertgold/20 border border-desertgold/50 text-desertgold">
+          Checking Health...
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <section class="grid md:grid-cols-2 gap-6">
+      <div class="bg-atlas border border-desertgold/25 rounded-xl p-5">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-desertgold">Fraud Detection Model</h2>
+          <span id="fraud-load-state" class="text-xs px-2.5 py-0.5 rounded bg-warmivory/10">Checking...</span>
+        </div>
+        <p id="fraud-meta" class="text-xs text-warmivory/80">Querying /api/v1/ai/status...</p>
+      </div>
+      <div class="bg-atlas border border-desertgold/25 rounded-xl p-5">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-desertgold">Demand Forecasting Model</h2>
+          <span id="demand-load-state" class="text-xs px-2.5 py-0.5 rounded bg-warmivory/10">Checking...</span>
+        </div>
+        <p id="demand-meta" class="text-xs text-warmivory/80">Querying /api/v1/ai/status...</p>
+      </div>
+    </section>
+
+    <!-- 2. Fraud Intelligence Overview -->
+    <section class="bg-atlas border border-desertgold/25 rounded-xl p-6 space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 class="text-xl font-semibold text-desertgold">Fraud Intelligence Overview</h2>
+          <p class="text-xs text-warmivory/75 mt-1">
+            Model outputs indicate statistical suspiciousness for <strong>human review only</strong>; they are not confirmed fraud and never trigger automatic bans.
+          </p>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center text-xs">
+          <div class="bg-deepgreen px-3 py-2 rounded border border-desertgold/20">
+            <div class="text-warmivory/60">Low Risk</div>
+            <div id="count-low" class="text-lg font-bold text-emerald-400">0</div>
+          </div>
+          <div class="bg-deepgreen px-3 py-2 rounded border border-desertgold/20">
+            <div class="text-warmivory/60">Medium Risk</div>
+            <div id="count-medium" class="text-lg font-bold text-desertgold">0</div>
+          </div>
+          <div class="bg-deepgreen px-3 py-2 rounded border border-desertgold/20">
+            <div class="text-warmivory/60">High Risk</div>
+            <div id="count-high" class="text-lg font-bold text-moroccanred">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6 items-center">
+        <div class="md:col-span-1">
+          <canvas id="fraud-dist-chart" height="150"></canvas>
+        </div>
+        <div class="md:col-span-2 text-xs text-warmivory/80 bg-deepgreen/70 p-4 rounded border border-desertgold/15 space-y-2">
+          <p class="font-semibold text-desertgold">Model Flag vs. Confirmed Fraud</p>
+          <p>A high model probability flags a transaction for analyst inspection. Only an explicit admin decision in the Human Review Queue records a review disposition—and no automated account ban is performed.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Transaction Scoring and Human Review Queue -->
+    <section class="bg-atlas border border-desertgold/25 rounded-xl p-6 space-y-6">
+      <div>
+        <h2 class="text-xl font-semibold text-desertgold">Transaction Scoring &amp; Human Review Queue</h2>
+        <p class="text-xs text-warmivory/70 mt-1">
+          Score a transaction payload against <code>POST /api/v1/ai/fraud/predict</code> and record a manual review decision.
+        </p>
+      </div>
+
+      <form id="fraud-form" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 text-sm">
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Transactions in last hour</span>
+          <input name="tx_count_1h" type="number" min="0" value="2" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory" required />
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Transactions in last 24h</span>
+          <input name="tx_count_24h" type="number" min="0" value="4" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory" required />
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Failed payments (24h)</span>
+          <input name="failed_payments_24h" type="number" min="0" value="0" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory" required />
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Avg seconds between tx</span>
+          <input name="avg_seconds_between_tx" type="number" min="0" step="0.1" value="450" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory" required />
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Account age (days)</span>
+          <input name="account_age_days" type="number" min="0" value="120" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory" required />
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Ticket quantity</span>
+          <input name="ticket_qty" type="number" min="1" value="2" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory" required />
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Shared signal accounts</span>
+          <input name="shared_signal_accounts" type="number" min="1" value="1" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory" required />
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Ticket category tier</span>
+          <select name="category_tier" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory">
+            <option>Standard</option>
+            <option>Premium</option>
+            <option>VIP</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">High-demand match flag</span>
+          <select name="is_high_demand_match" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory">
+            <option value="1">1 — High-demand match</option>
+            <option value="0">0 — Standard match</option>
+          </select>
+        </label>
+        <div class="flex items-end">
+          <button type="submit" class="w-full bg-moroccanred hover:bg-moroccanred/90 text-warmivory font-semibold py-2 px-4 rounded transition">
+            Score Transaction
+          </button>
+        </div>
+      </form>
+
+      <div id="fraud-result" class="hidden border-t border-desertgold/20 pt-5 grid md:grid-cols-3 gap-6">
+        <div class="bg-deepgreen p-4 rounded border border-desertgold/25 flex flex-col justify-between space-y-3">
+          <div>
+            <p class="text-xs uppercase tracking-wider text-warmivory/60">Risk Score &amp; Level</p>
+            <div class="flex items-center gap-3 mt-2">
+              <span id="fraud-risk-score" class="text-3xl font-bold text-desertgold">0.0</span>
+              <span id="fraud-risk-badge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+            </div>
+            <p id="fraud-prob" class="text-xs font-mono text-warmivory/80 mt-2"></p>
+          </div>
+          <p id="fraud-advice" class="text-xs text-warmivory/80 bg-atlas p-3 rounded border border-desertgold/15"></p>
+        </div>
+        <div class="md:col-span-2 bg-deepgreen p-4 rounded border border-desertgold/25">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs uppercase tracking-wider text-desertgold font-semibold">Top Model Signals (Linear Weights)</h3>
+            <span class="text-[11px] text-warmivory/60">Model signals only — not causal proof</span>
+          </div>
+          <canvas id="fraud-indicators-chart" height="145"></canvas>
+        </div>
+      </div>
+
+      <!-- Human Review Queue -->
+      <div class="space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold uppercase tracking-wider text-desertgold">Human Review Queue (Persisted Locally)</h3>
+          <button id="clear-queue-btn" type="button" class="text-xs text-warmivory/60 hover:text-desertgold underline">
+            Reset Stored Queue
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-desertgold/25 text-warmivory/70">
+                <th class="py-2 pr-3">Transaction</th>
+                <th class="py-2 pr-3">Details</th>
+                <th class="py-2 pr-3">Model Prob.</th>
+                <th class="py-2 pr-3">Review Status</th>
+                <th class="py-2">Admin Decision</th>
+              </tr>
+            </thead>
+            <tbody id="review-queue-body" class="divide-y divide-desertgold/10">
+              <tr><td colspan="5" class="py-3 text-warmivory/50">No scored transactions in queue yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Demand Forecasting Overview -->
+    <section class="bg-atlas border border-desertgold/25 rounded-xl p-6 space-y-6">
+      <div>
+        <h2 class="text-xl font-semibold text-desertgold">Demand Forecasting Overview</h2>
+        <p class="text-xs text-warmivory/70 mt-1">
+          Forecasts unconstrained <strong>potential demand</strong> via <code>POST /api/v1/ai/demand/forecast</code> without capping at stadium capacity or conflating with confirmed ticket sales.
+        </p>
+      </div>
+
+      <form id="demand-form" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 text-sm">
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Host city</span>
+          <select name="host_city" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory">
+            <option>Casablanca</option>
+            <option>Tangier</option>
+            <option>Rabat</option>
+            <option>Fez</option>
+            <option>Agadir</option>
+            <option>Marrakech</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Reported net capacity</span>
+          <input name="reported_net_capacity" type="number" min="0" value="108800" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory" required />
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Match stage</span>
+          <select name="match_stage" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory">
+            <option>Group</option>
+            <option>Round of 16</option>
+            <option>Quarter-Final</option>
+            <option>Semi-Final</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Ticket category</span>
+          <select name="ticket_category" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory">
+            <option>Standard</option>
+            <option>Premium</option>
+            <option>VIP</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Demo price (USD)</span>
+          <input name="price_usd_demo" type="number" min="0" step="0.01" value="110" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory" required />
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Days before match</span>
+          <input name="days_before_match" type="number" min="0" value="14" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory" required />
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Weekend match</span>
+          <select name="is_weekend" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory">
+            <option value="1">1 — Weekend</option>
+            <option value="0">0 — Weekday</option>
+          </select>
+        </label>
+        <label class="block">
+          <span class="text-warmivory/80 text-xs">Popularity proxy (0–1)</span>
+          <input name="popularity_proxy" type="number" min="0" max="1" step="0.01" value="0.85" class="mt-1 w-full rounded bg-deepgreen border border-desertgold/30 px-3 py-2 text-warmivory" required />
+        </label>
+        <div class="flex items-end lg:col-span-2">
+          <button type="submit" class="w-full bg-desertgold hover:bg-desertgold/90 text-deepgreen font-semibold py-2 px-4 rounded transition">
+            Forecast Potential Demand
+          </button>
+        </div>
+      </form>
+
+      <div id="demand-kpis" class="hidden grid sm:grid-cols-2 lg:grid-cols-4 gap-4 text-center">
+        <div class="bg-deepgreen p-4 rounded border border-desertgold/25">
+          <p class="text-xs text-warmivory/60">Predicted Potential Demand</p>
+          <p id="demand-potential" class="text-2xl font-bold text-desertgold mt-1"></p>
+        </div>
+        <div class="bg-deepgreen p-4 rounded border border-desertgold/25">
+          <p class="text-xs text-warmivory/60">Reported Stadium Capacity</p>
+          <p id="demand-capacity" class="text-2xl font-bold text-warmivory mt-1"></p>
+        </div>
+        <div class="bg-deepgreen p-4 rounded border border-desertgold/25">
+          <p class="text-xs text-warmivory/60">Capacity Pressure Ratio</p>
+          <p id="demand-ratio" class="text-2xl font-bold text-warmivory mt-1"></p>
+        </div>
+        <div class="bg-deepgreen p-4 rounded border border-desertgold/25">
+          <p class="text-xs text-warmivory/60">Estimated Unmet Demand</p>
+          <p id="demand-unmet" class="text-2xl font-bold text-moroccanred mt-1"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Match-Level Demand Analysis -->
+    <section class="bg-atlas border border-desertgold/25 rounded-xl p-6 space-y-5">
+      <div>
+        <h2 class="text-xl font-semibold text-desertgold">Match-Level Demand Analysis</h2>
+        <p class="text-xs text-warmivory/70 mt-1">
+          Compares forecasted potential demand, stadium capacity, and estimated unmet demand across queried match &amp; ticket-category scenarios.
+        </p>
+      </div>
+      <div class="grid lg:grid-cols-2 gap-6 items-start">
+        <div class="bg-deepgreen p-4 rounded border border-desertgold/20">
+          <canvas id="demand-scenarios-chart" height="200"></canvas>
+        </div>
+        <div class="overflow-x-auto bg-deepgreen p-4 rounded border border-desertgold/20">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-desertgold/25 text-warmivory/70">
+                <th class="py-2 pr-3">City / Stage</th>
+                <th class="py-2 pr-3">Category</th>
+                <th class="py-2 pr-3">Potential Demand</th>
+                <th class="py-2 pr-3">Pressure</th>
+                <th class="py-2">Unmet Est.</th>
+              </tr>
+            </thead>
+            <tbody id="demand-scenarios-body" class="divide-y divide-desertgold/10">
+              <tr><td colspan="5" class="py-3 text-warmivory/50">Run a demand forecast above to populate match scenarios.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Model Transparency and Limitations -->
+    <section class="bg-atlas border border-desertgold/25 rounded-xl p-6 space-y-2 text-xs text-warmivory/80">
+      <h2 class="text-base font-semibold uppercase tracking-wider text-desertgold">Model Transparency &amp; Limitations</h2>
+      <p id="transparency-disclaimer">
+        Both models operate on synthetic or simulated demonstration datasets (<code>synthetic_demo</code> and <code>simulated_demo</code>) and do not represent real 2030 FIFA ticketing demand or confirmed ticket sales.
+      </p>
+      <p>
+        During cross-validation on simulated demand, high-capacity matches (such as Fold 6 Casablanca fixtures at 108,800 capacity) exhibited higher error scale than average out-of-fold metrics. Fraud risk scores are advisory signals for human review and never ban accounts automatically.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8010";
+    const STORAGE_KEY = "midaan2030_human_review_queue_v1";
+
+    let fraudDistChart = null;
+    let fraudIndChart = null;
+    let demandScenChart = null;
+
+    const savedQueue = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    const reviewQueue = Array.isArray(savedQueue) ? savedQueue : [];
+    const demandScenarios = [];
+
+    function persistQueue() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reviewQueue));
+    }
+
+    function updateFraudOverview() {
+      const low = reviewQueue.filter((x) => x.risk === "Low").length;
+      const med = reviewQueue.filter((x) => x.risk === "Medium").length;
+      const high = reviewQueue.filter((x) => x.risk === "High").length;
+      document.getElementById("count-low").textContent = String(low);
+      document.getElementById("count-medium").textContent = String(med);
+      document.getElementById("count-high").textContent = String(high);
+
+      if (fraudDistChart) fraudDistChart.destroy();
+      fraudDistChart = new Chart(document.getElementById("fraud-dist-chart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Low", "Medium", "High"],
+          datasets: [{
+            data: [low, med, high],
+            backgroundColor: ["#15803d", "#D7B56D", "#C1273A"],
+            borderColor: "#14271F",
+            borderWidth: 2,
+          }],
+        },
+        options: {
+          plugins: { legend: { position: "bottom", labels: { color: "#F8F4EA", boxWidth: 12 } } },
+        },
+      });
+    }
+
+    function renderQueue() {
+      updateFraudOverview();
+      const tbody = document.getElementById("review-queue-body");
+      if (!reviewQueue.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-3 text-warmivory/50">No scored transactions in queue yet.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = reviewQueue.map((item) => `
+        <tr>
+          <td class="py-2 pr-3 font-mono">${item.id}</td>
+          <td class="py-2 pr-3 text-warmivory/75">${item.summary}</td>
+          <td class="py-2 pr-3 font-mono">${(item.prob * 100).toFixed(2)}% (${item.risk})</td>
+          <td class="py-2 pr-3 font-semibold text-desertgold">${item.reviewStatus}</td>
+          <td class="py-2 space-x-1 whitespace-nowrap">
+            <button onclick="setReviewDecision('${item.id}','Confirmed suspicious')" class="px-2 py-0.5 rounded bg-moroccanred/80 hover:bg-moroccanred">Confirmed suspicious</button>
+            <button onclick="setReviewDecision('${item.id}','Not suspicious')" class="px-2 py-0.5 rounded bg-emerald-700/80 hover:bg-emerald-700">Not suspicious</button>
+            <button onclick="setReviewDecision('${item.id}','Pending')" class="px-2 py-0.5 rounded bg-desertgold/30 hover:bg-desertgold/50">Pending</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.setReviewDecision = (id, decision) => {
+      const target = reviewQueue.find((x) => x.id === id);
+      if (target) {
+        target.reviewStatus = decision;
+        persistQueue();
+        renderQueue();
+      }
+    };
+
+    document.getElementById("clear-queue-btn").addEventListener("click", () => {
+      reviewQueue.length = 0;
+      persistQueue();
+      renderQueue();
+    });
+
+    async function checkHealthAndStatus() {
+      const badge = document.getElementById("api-status-badge");
+      try {
+        const res = await fetch(`${API_BASE}/api/v1/ai/status`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        badge.textContent = "API Connected (Healthy)";
+        document.getElementById("fraud-load-state").textContent = data.fraud?.loaded ? "Loaded" : "Unavailable";
+        document.getElementById("fraud-meta").textContent = data.fraud?.loaded
+          ? `Version: ${data.fraud.model_version} | Origin: ${data.fraud.data_origin}`
+          : `Unavailable: ${data.fraud?.error || "Model not loaded"}`;
+        document.getElementById("demand-load-state").textContent = data.demand?.loaded ? "Loaded" : "Unavailable";
+        document.getElementById("demand-meta").textContent = data.demand?.loaded
+          ? `Version: ${data.demand.model_version} | Origin: ${data.demand.data_origin}`
+          : `Unavailable: ${data.demand?.error || "Model not loaded"}`;
+      } catch (err) {
+        badge.textContent = "API Health Check Failed";
+        document.getElementById("fraud-load-state").textContent = "Offline";
+        document.getElementById("demand-load-state").textContent = "Offline";
+        document.getElementById("fraud-meta").textContent = `Could not reach ${API_BASE}/api/v1/ai/status (${err.message})`;
+        document.getElementById("demand-meta").textContent = `Could not reach ${API_BASE}/api/v1/ai/status (${err.message})`;
+      }
+    }
+
+    document.getElementById("fraud-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        tx_count_1h: Number(fd.get("tx_count_1h")),
+        tx_count_24h: Number(fd.get("tx_count_24h")),
+        failed_payments_24h: Number(fd.get("failed_payments_24h")),
+        avg_seconds_between_tx: Number(fd.get("avg_seconds_between_tx")),
+        account_age_days: Number(fd.get("account_age_days")),
+        ticket_qty: Number(fd.get("ticket_qty")),
+        shared_signal_accounts: Number(fd.get("shared_signal_accounts")),
+        category_tier: String(fd.get("category_tier")),
+        is_high_demand_match: Number(fd.get("is_high_demand_match")),
+      };
+      const res = await fetch(`${API_BASE}/api/v1/ai/fraud/predict`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(`Fraud request failed (${res.status}): ${JSON.stringify(data.detail)}`);
+        return;
+      }
+
+      document.getElementById("fraud-result").classList.remove("hidden");
+      const score100 = (Number(data.suspicious_probability) * 100).toFixed(1);
+      document.getElementById("fraud-risk-score").textContent = `${score100}/100`;
+      const badge = document.getElementById("fraud-risk-badge");
+      badge.textContent = data.risk_category;
+      badge.className = "px-3 py-1 rounded-full text-xs font-bold " + (
+        data.risk_category === "High" ? "bg-moroccanred text-warmivory" :
+        data.risk_category === "Medium" ? "bg-desertgold text-deepgreen" :
+        "bg-emerald-700 text-warmivory"
+      );
+      document.getElementById("fraud-prob").textContent = `Suspicious probability: ${(data.suspicious_probability * 100).toFixed(2)}% | Model: ${data.model_version}`;
+      document.getElementById("fraud-advice").textContent = data.human_review_recommendation;
+
+      const txId = `TX-${Date.now().toString().slice(-5)}`;
+      reviewQueue.unshift({
+        id: txId,
+        summary: `${payload.category_tier} · Qty ${payload.ticket_qty} · 1h tx ${payload.tx_count_1h} · Age ${payload.account_age_days}d`,
+        prob: Number(data.suspicious_probability),
+        risk: data.risk_category,
+        reviewStatus: "Pending",
+      });
+      persistQueue();
+      renderQueue();
+
+      const indicators = data.risk_indicators || [];
+      if (fraudIndChart) fraudIndChart.destroy();
+      fraudIndChart = new Chart(document.getElementById("fraud-indicators-chart"), {
+        type: "bar",
+        data: {
+          labels: indicators.map((i) => i.feature),
+          datasets: [{
+            label: "Linear Signal Weight",
+            data: indicators.map((i) => i.contribution),
+            backgroundColor: indicators.map((i) => i.contribution >= 0 ? "#C1273A" : "#D7B56D"),
+          }],
+        },
+        options: {
+          indexAxis: "y",
+          plugins: { legend: { labels: { color: "#F8F4EA" } } },
+          scales: {
+            x: { ticks: { color: "#F8F4EA" }, grid: { color: "rgba(215,181,109,0.15)" } },
+            y: { ticks: { color: "#F8F4EA" }, grid: { display: false } },
+          },
+        },
+      });
+    });
+
+    function renderDemandScenarios() {
+      const tbody = document.getElementById("demand-scenarios-body");
+      tbody.innerHTML = demandScenarios.map((s) => `
+        <tr>
+          <td class="py-2 pr-3">${s.city} · ${s.stage}</td>
+          <td class="py-2 pr-3">${s.category}</td>
+          <td class="py-2 pr-3 font-mono text-desertgold">${Math.round(s.potential).toLocaleString()}</td>
+          <td class="py-2 pr-3 font-mono">${s.ratio !== null ? `${(s.ratio * 100).toFixed(1)}%` : "N/A"}</td>
+          <td class="py-2 font-mono text-moroccanred">${s.unmet !== null ? Math.round(s.unmet).toLocaleString() : "N/A"}</td>
+        </tr>
+      `).join("");
+
+      if (demandScenChart) demandScenChart.destroy();
+      demandScenChart = new Chart(document.getElementById("demand-scenarios-chart"), {
+        type: "bar",
+        data: {
+          labels: demandScenarios.map((s) => `${s.city} (${s.category})`),
+          datasets: [
+            { label: "Potential Demand", data: demandScenarios.map((s) => s.potential), backgroundColor: "#D7B56D" },
+            { label: "Stadium Capacity", data: demandScenarios.map((s) => s.capacity), backgroundColor: "#256D4F" },
+            { label: "Est. Unmet Demand", data: demandScenarios.map((s) => s.unmet || 0), backgroundColor: "#C1273A" },
+          ],
+        },
+        options: {
+          plugins: { legend: { labels: { color: "#F8F4EA" } } },
+          scales: {
+            x: { ticks: { color: "#F8F4EA" }, grid: { display: false } },
+            y: { ticks: { color: "#F8F4EA" }, grid: { color: "rgba(215,181,109,0.15)" } },
+          },
+        },
+      });
+    }
+
+    document.getElementById("demand-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        host_city: String(fd.get("host_city")),
+        reported_net_capacity: Number(fd.get("reported_net_capacity")),
+        match_stage: String(fd.get("match_stage")),
+        ticket_category: String(fd.get("ticket_category")),
+        price_usd_demo: Number(fd.get("price_usd_demo")),
+        days_before_match: Number(fd.get("days_before_match")),
+        is_weekend: Number(fd.get("is_weekend")),
+        popularity_proxy: Number(fd.get("popularity_proxy")),
+      };
+      const res = await fetch(`${API_BASE}/api/v1/ai/demand/forecast`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(`Demand forecast failed (${res.status}): ${JSON.stringify(data.detail)}`);
+        return;
+      }
+
+      document.getElementById("demand-kpis").classList.remove("hidden");
+      document.getElementById("demand-potential").textContent = Math.round(data.predicted_potential_demand).toLocaleString();
+      document.getElementById("demand-capacity").textContent = Math.round(data.reported_stadium_capacity).toLocaleString();
+      document.getElementById("demand-ratio").textContent = data.capacity_pressure_ratio !== null ? `${(data.capacity_pressure_ratio * 100).toFixed(1)}%` : "N/A";
+      document.getElementById("demand-unmet").textContent = data.estimated_unmet_demand !== null ? Math.round(data.estimated_unmet_demand).toLocaleString() : "N/A";
+      document.getElementById("transparency-disclaimer").textContent =
+        `${data.model_version} (${data.data_origin}) — ${data.synthetic_data_disclaimer} ${data.demand_type_note}`;
+
+      demandScenarios.unshift({
+        city: payload.host_city,
+        stage: payload.match_stage,
+        category: payload.ticket_category,
+        potential: Number(data.predicted_potential_demand),
+        capacity: Number(data.reported_stadium_capacity),
+        ratio: data.capacity_pressure_ratio,
+        unmet: data.estimated_unmet_demand,
+      });
+      if (demandScenarios.length > 6) demandScenarios.pop();
+      renderDemandScenarios();
+    });
+
+    checkHealthAndStatus();
+    renderQueue();
+  </script>
+</body>
+</html>

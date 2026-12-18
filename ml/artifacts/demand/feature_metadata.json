@@ -1,0 +1,94 @@
+{
+  "project": "MIDAAN 2030",
+  "phase": "Phase 4 - Ticket Demand Forecasting",
+  "data_origin": "simulated_demo",
+  "random_seed": 2030,
+  "xgboost_available": false,
+  "split_strategy": "GroupShuffleSplit on demo_match_id (unseen demo matches in val/test)",
+  "splits": {
+    "train_rows": 405,
+    "val_rows": 108,
+    "test_rows": 135
+  },
+  "target_variable": "simulated_ticket_demand",
+  "excluded_columns": [
+    "demo_match_id",
+    "team_home_demo",
+    "team_away_demo",
+    "is_demo",
+    "data_origin"
+  ],
+  "feature_columns": [
+    "host_city",
+    "reported_net_capacity",
+    "match_stage",
+    "ticket_category",
+    "price_usd_demo",
+    "days_before_match",
+    "is_weekend",
+    "popularity_proxy"
+  ],
+  "transformed_feature_names": [
+    "num__reported_net_capacity",
+    "num__price_usd_demo",
+    "num__days_before_match",
+    "num__is_weekend",
+    "num__popularity_proxy",
+    "cat__host_city_Agadir",
+    "cat__host_city_Casablanca",
+    "cat__host_city_Fez",
+    "cat__host_city_Marrakech",
+    "cat__host_city_Rabat",
+    "cat__host_city_Tangier",
+    "cat__match_stage_Group",
+    "cat__match_stage_Quarter-Final",
+    "cat__match_stage_Round of 16",
+    "cat__match_stage_Semi-Final",
+    "cat__ticket_category_Premium",
+    "cat__ticket_category_Standard",
+    "cat__ticket_category_VIP"
+  ],
+  "best_model": "RandomForestRegressor",
+  "top_features": [
+    {
+      "feature": "num__days_before_match",
+      "importance": 0.35683
+    },
+    {
+      "feature": "cat__ticket_category_Standard",
+      "importance": 0.24214
+    },
+    {
+      "feature": "num__price_usd_demo",
+      "importance": 0.22409
+    },
+    {
+      "feature": "cat__host_city_Casablanca",
+      "importance": 0.05325
+    },
+    {
+      "feature": "num__reported_net_capacity",
+      "importance": 0.04914
+    },
+    {
+      "feature": "num__popularity_proxy",
+      "importance": 0.04397
+    },
+    {
+      "feature": "cat__ticket_category_VIP",
+      "importance": 0.01411
+    },
+    {
+      "feature": "cat__ticket_category_Premium",
+      "importance": 0.01152
+    },
+    {
+      "feature": "num__is_weekend",
+      "importance": 0.00285
+    },
+    {
+      "feature": "cat__match_stage_Group",
+      "importance": 0.00076
+    }
+  ]
+}

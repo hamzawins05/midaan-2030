@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+@theme {
+  --color-atlas: #14271F;
+  --color-deepgreen: #102D20;
+  --color-moroccanred: #C1273A;
+  --color-emerald: #08734B;
+  --color-desertgold: #D7B56D;
+  --color-warmivory: #F8F4EA;
+  --color-charcoal: #171717;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-atlas);
+    color: var(--color-warmivory);
+  }
+
+  h1, h2, .font-editorial {
+    font-family: var(--font-display);
+  }
+}

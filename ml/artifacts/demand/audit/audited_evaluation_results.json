@@ -1,0 +1,210 @@
+{
+  "project": "MIDAAN 2030",
+  "phase": "Phase 4 - Evaluation Audit (Pre-FastAPI)",
+  "data_origin": "simulated_demo",
+  "dataset_modified": false,
+  "random_seed": 2030,
+  "group_column": "demo_match_id",
+  "group_shuffle_test_overlap_count": 0,
+  "group_kfold_splits": 6,
+  "group_kfold_fold_metrics": [
+    {
+      "fold": 1,
+      "val_groups_count": 4,
+      "val_rows": 108,
+      "mae": 1996.976,
+      "rmse": 3084.1231,
+      "r2": 0.947
+    },
+    {
+      "fold": 2,
+      "val_groups_count": 4,
+      "val_rows": 108,
+      "mae": 1289.5334,
+      "rmse": 1995.7014,
+      "r2": 0.976
+    },
+    {
+      "fold": 3,
+      "val_groups_count": 4,
+      "val_rows": 108,
+      "mae": 1171.7167,
+      "rmse": 1866.3864,
+      "r2": 0.9657
+    },
+    {
+      "fold": 4,
+      "val_groups_count": 4,
+      "val_rows": 108,
+      "mae": 1269.5762,
+      "rmse": 2226.6377,
+      "r2": 0.9532
+    },
+    {
+      "fold": 5,
+      "val_groups_count": 4,
+      "val_rows": 108,
+      "mae": 1072.4156,
+      "rmse": 1978.4619,
+      "r2": 0.9705
+    },
+    {
+      "fold": 6,
+      "val_groups_count": 4,
+      "val_rows": 108,
+      "mae": 6860.786,
+      "rmse": 9643.8815,
+      "r2": 0.734
+    }
+  ],
+  "group_kfold_oof_metrics": {
+    "mae": 2276.834,
+    "rmse": 4450.7437,
+    "r2": 0.8916
+  },
+  "permutation_importance_rmse_impact": [
+    {
+      "feature": "days_before_match",
+      "mean_rmse_increase_when_permuted": 7967.8003
+    },
+    {
+      "feature": "ticket_category",
+      "mean_rmse_increase_when_permuted": 4996.1605
+    },
+    {
+      "feature": "price_usd_demo",
+      "mean_rmse_increase_when_permuted": 4432.3754
+    },
+    {
+      "feature": "popularity_proxy",
+      "mean_rmse_increase_when_permuted": 1908.1949
+    },
+    {
+      "feature": "is_weekend",
+      "mean_rmse_increase_when_permuted": 75.8156
+    },
+    {
+      "feature": "host_city",
+      "mean_rmse_increase_when_permuted": -0.0
+    },
+    {
+      "feature": "reported_net_capacity",
+      "mean_rmse_increase_when_permuted": -0.0
+    },
+    {
+      "feature": "match_stage",
+      "mean_rmse_increase_when_permuted": -0.0
+    }
+  ],
+  "capacity_distinction_check": {
+    "target_meaning": "Unconstrained simulated potential ticket demand (not remaining seat inventory)",
+    "oof_predictions_exceeding_reported_net_capacity": 14,
+    "total_rows": 648
+  },
+  "original_evaluation_snapshot": {
+    "dataset_audit": {
+      "rows": 648,
+      "columns": 14,
+      "dtypes": {
+        "demo_match_id": "str",
+        "team_home_demo": "str",
+        "team_away_demo": "str",
+        "host_city": "str",
+        "reported_net_capacity": "int64",
+        "match_stage": "str",
+        "ticket_category": "str",
+        "price_usd_demo": "float64",
+        "days_before_match": "int64",
+        "is_weekend": "int64",
+        "popularity_proxy": "float64",
+        "simulated_ticket_demand": "int64",
+        "is_demo": "bool",
+        "data_origin": "str"
+      },
+      "missing_values": {
+        "demo_match_id": 0,
+        "team_home_demo": 0,
+        "team_away_demo": 0,
+        "host_city": 0,
+        "reported_net_capacity": 0,
+        "match_stage": 0,
+        "ticket_category": 0,
+        "price_usd_demo": 0,
+        "days_before_match": 0,
+        "is_weekend": 0,
+        "popularity_proxy": 0,
+        "simulated_ticket_demand": 0,
+        "is_demo": 0,
+        "data_origin": 0
+      },
+      "duplicate_rows": 0,
+      "unique_matches": 24,
+      "target_summary": {
+        "count": 648.0,
+        "mean": 13517.2299,
+        "std": 13529.6348,
+        "min": 713.0,
+        "25%": 4151.75,
+        "50%": 8509.5,
+        "75%": 17820.25,
+        "max": 83766.0
+      }
+    },
+    "validation_metrics": {
+      "RandomForestRegressor": {
+        "mae": 1831.7956,
+        "rmse": 3072.7409,
+        "r2": 0.9521
+      }
+    },
+    "test_metrics": {
+      "RandomForestRegressor": {
+        "mae": 2366.0904,
+        "rmse": 3789.7821,
+        "r2": 0.9047
+      }
+    },
+    "top_features": [
+      {
+        "feature": "num__days_before_match",
+        "importance": 0.35683
+      },
+      {
+        "feature": "cat__ticket_category_Standard",
+        "importance": 0.24214
+      },
+      {
+        "feature": "num__price_usd_demo",
+        "importance": 0.22409
+      },
+      {
+        "feature": "cat__host_city_Casablanca",
+        "importance": 0.05325
+      },
+      {
+        "feature": "num__reported_net_capacity",
+        "importance": 0.04914
+      },
+      {
+        "feature": "num__popularity_proxy",
+        "importance": 0.04397
+      },
+      {
+        "feature": "cat__ticket_category_VIP",
+        "importance": 0.01411
+      },
+      {
+        "feature": "cat__ticket_category_Premium",
+        "importance": 0.01152
+      },
+      {
+        "feature": "num__is_weekend",
+        "importance": 0.00285
+      },
+      {
+        "feature": "cat__match_stage_Group",
+        "importance": 0.00076
+      }
+    ]
+  }
+}

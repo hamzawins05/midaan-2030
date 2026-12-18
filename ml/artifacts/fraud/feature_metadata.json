@@ -1,0 +1,43 @@
+{
+  "project": "MIDAAN 2030",
+  "phase": "Phase 3 - Fraud & Bot Detection",
+  "data_origin": "synthetic_demo",
+  "random_seed": 2030,
+  "xgboost_available": false,
+  "splits": {
+    "train_rows": 35000,
+    "val_rows": 7500,
+    "test_rows": 7500
+  },
+  "target_variable": "is_suspicious",
+  "excluded_columns": [
+    "tx_id",
+    "data_origin"
+  ],
+  "feature_columns": [
+    "tx_count_1h",
+    "tx_count_24h",
+    "failed_payments_24h",
+    "avg_seconds_between_tx",
+    "account_age_days",
+    "ticket_qty",
+    "shared_signal_accounts",
+    "category_tier",
+    "is_high_demand_match"
+  ],
+  "transformed_feature_names": [
+    "num__tx_count_1h",
+    "num__tx_count_24h",
+    "num__failed_payments_24h",
+    "num__avg_seconds_between_tx",
+    "num__account_age_days",
+    "num__ticket_qty",
+    "num__shared_signal_accounts",
+    "num__is_high_demand_match",
+    "cat__category_tier_Premium",
+    "cat__category_tier_Standard",
+    "cat__category_tier_VIP"
+  ],
+  "human_review_policy": "High risk flags transactions for administrative review; never auto-ban users.",
+  "best_model": "LogisticRegression"
+}

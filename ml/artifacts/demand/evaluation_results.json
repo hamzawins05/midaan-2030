@@ -1,0 +1,106 @@
+{
+  "dataset_audit": {
+    "rows": 648,
+    "columns": 14,
+    "dtypes": {
+      "demo_match_id": "str",
+      "team_home_demo": "str",
+      "team_away_demo": "str",
+      "host_city": "str",
+      "reported_net_capacity": "int64",
+      "match_stage": "str",
+      "ticket_category": "str",
+      "price_usd_demo": "float64",
+      "days_before_match": "int64",
+      "is_weekend": "int64",
+      "popularity_proxy": "float64",
+      "simulated_ticket_demand": "int64",
+      "is_demo": "bool",
+      "data_origin": "str"
+    },
+    "missing_values": {
+      "demo_match_id": 0,
+      "team_home_demo": 0,
+      "team_away_demo": 0,
+      "host_city": 0,
+      "reported_net_capacity": 0,
+      "match_stage": 0,
+      "ticket_category": 0,
+      "price_usd_demo": 0,
+      "days_before_match": 0,
+      "is_weekend": 0,
+      "popularity_proxy": 0,
+      "simulated_ticket_demand": 0,
+      "is_demo": 0,
+      "data_origin": 0
+    },
+    "duplicate_rows": 0,
+    "unique_matches": 24,
+    "target_summary": {
+      "count": 648.0,
+      "mean": 13517.2299,
+      "std": 13529.6348,
+      "min": 713.0,
+      "25%": 4151.75,
+      "50%": 8509.5,
+      "75%": 17820.25,
+      "max": 83766.0
+    }
+  },
+  "validation_metrics": {
+    "RandomForestRegressor": {
+      "mae": 1831.7956,
+      "rmse": 3072.7409,
+      "r2": 0.9521
+    }
+  },
+  "test_metrics": {
+    "RandomForestRegressor": {
+      "mae": 2366.0904,
+      "rmse": 3789.7821,
+      "r2": 0.9047
+    }
+  },
+  "top_features": [
+    {
+      "feature": "num__days_before_match",
+      "importance": 0.35683
+    },
+    {
+      "feature": "cat__ticket_category_Standard",
+      "importance": 0.24214
+    },
+    {
+      "feature": "num__price_usd_demo",
+      "importance": 0.22409
+    },
+    {
+      "feature": "cat__host_city_Casablanca",
+      "importance": 0.05325
+    },
+    {
+      "feature": "num__reported_net_capacity",
+      "importance": 0.04914
+    },
+    {
+      "feature": "num__popularity_proxy",
+      "importance": 0.04397
+    },
+    {
+      "feature": "cat__ticket_category_VIP",
+      "importance": 0.01411
+    },
+    {
+      "feature": "cat__ticket_category_Premium",
+      "importance": 0.01152
+    },
+    {
+      "feature": "num__is_weekend",
+      "importance": 0.00285
+    },
+    {
+      "feature": "cat__match_stage_Group",
+      "importance": 0.00076
+    }
+  ]
+}

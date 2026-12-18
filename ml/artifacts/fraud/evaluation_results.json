@@ -1,0 +1,237 @@
+{
+  "dataset_audit": {
+    "rows": 50000,
+    "columns": 12,
+    "dtypes": {
+      "tx_id": "str",
+      "tx_count_1h": "int64",
+      "tx_count_24h": "int64",
+      "failed_payments_24h": "int64",
+      "avg_seconds_between_tx": "float64",
+      "account_age_days": "int64",
+      "ticket_qty": "int64",
+      "shared_signal_accounts": "int64",
+      "category_tier": "str",
+      "is_high_demand_match": "int64",
+      "is_suspicious": "int64",
+      "data_origin": "str"
+    },
+    "missing_values": {
+      "tx_id": 0,
+      "tx_count_1h": 0,
+      "tx_count_24h": 0,
+      "failed_payments_24h": 0,
+      "avg_seconds_between_tx": 0,
+      "account_age_days": 0,
+      "ticket_qty": 0,
+      "shared_signal_accounts": 0,
+      "category_tier": 0,
+      "is_high_demand_match": 0,
+      "is_suspicious": 0,
+      "data_origin": 0
+    },
+    "duplicate_rows": 0,
+    "duplicate_tx_id": 0,
+    "class_counts": {
+      "0": 45492,
+      "1": 4508
+    },
+    "class_proportions": {
+      "0": 0.90984,
+      "1": 0.09016
+    },
+    "high_correlation_pairs_abs_ge_0_75": [
+      {
+        "pair": [
+          "tx_count_1h",
+          "tx_count_24h"
+        ],
+        "pearson_r": 0.7856
+      },
+      {
+        "pair": [
+          "tx_count_1h",
+          "failed_payments_24h"
+        ],
+        "pearson_r": 0.7691
+      },
+      {
+        "pair": [
+          "tx_count_1h",
+          "shared_signal_accounts"
+        ],
+        "pearson_r": 0.7555
+      },
+      {
+        "pair": [
+          "tx_count_1h",
+          "is_suspicious"
+        ],
+        "pearson_r": 0.8626
+      },
+      {
+        "pair": [
+          "tx_count_24h",
+          "failed_payments_24h"
+        ],
+        "pearson_r": 0.789
+      },
+      {
+        "pair": [
+          "tx_count_24h",
+          "shared_signal_accounts"
+        ],
+        "pearson_r": 0.7838
+      },
+      {
+        "pair": [
+          "tx_count_24h",
+          "is_suspicious"
+        ],
+        "pearson_r": 0.8878
+      },
+      {
+        "pair": [
+          "failed_payments_24h",
+          "shared_signal_accounts"
+        ],
+        "pearson_r": 0.776
+      },
+      {
+        "pair": [
+          "failed_payments_24h",
+          "is_suspicious"
+        ],
+        "pearson_r": 0.8862
+      },
+      {
+        "pair": [
+          "shared_signal_accounts",
+          "is_suspicious"
+        ],
+        "pearson_r": 0.8759
+      }
+    ]
+  },
+  "validation_metrics": {
+    "LogisticRegression": {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "pr_auc": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "tn": 6824,
+        "fp": 0,
+        "fn": 0,
+        "tp": 676
+      }
+    },
+    "RandomForest": {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "pr_auc": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "tn": 6824,
+        "fp": 0,
+        "fn": 0,
+        "tp": 676
+      }
+    }
+  },
+  "test_metrics": {
+    "LogisticRegression": {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "pr_auc": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "tn": 6824,
+        "fp": 0,
+        "fn": 0,
+        "tp": 676
+      }
+    },
+    "RandomForest": {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "pr_auc": 1.0,
+      "roc_auc": 1.0,
+      "confusion_matrix": {
+        "tn": 6824,
+        "fp": 0,
+        "fn": 0,
+        "tp": 676
+      }
+    },
+    "IsolationForest_AnomalyBaseline": {
+      "threshold": "iso_predict==-1",
+      "precision": 0.3008,
+      "recall": 1.0,
+      "f1": 0.4625,
+      "pr_auc": 0.9931,
+      "roc_auc": 0.9993,
+      "confusion_matrix": {
+        "tn": 5253,
+        "fp": 1571,
+        "fn": 0,
+        "tp": 676
+      },
+      "note": "Unsupervised anomaly score reference; not a supervised fraud classifier."
+    }
+  },
+  "explanations": {
+    "method": "model_feature_importance_fallback",
+    "shap_note": "No module named 'shap'",
+    "global_top_features": [
+      {
+        "feature": "num__shared_signal_accounts",
+        "importance": 2.40674
+      },
+      {
+        "feature": "num__failed_payments_24h",
+        "importance": 2.26777
+      },
+      {
+        "feature": "num__tx_count_24h",
+        "importance": 2.01387
+      },
+      {
+        "feature": "num__tx_count_1h",
+        "importance": 2.00297
+      },
+      {
+        "feature": "cat__category_tier_Premium",
+        "importance": 1.50882
+      },
+      {
+        "feature": "cat__category_tier_Standard",
+        "importance": 1.36592
+      },
+      {
+        "feature": "cat__category_tier_VIP",
+        "importance": 1.06388
+      },
+      {
+        "feature": "num__ticket_qty",
+        "importance": 1.02584
+      },
+      {
+        "feature": "num__avg_seconds_between_tx",
+        "importance": 0.94511
+      },
+      {
+        "feature": "num__account_age_days",
+        "importance": 0.87912
+      }
+    ]
+  }
+}
